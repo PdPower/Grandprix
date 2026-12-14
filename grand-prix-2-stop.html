@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grand Prix">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101319">
+<title>Grand Prix 2.0: STOP and Think</title>
+<style>
+:root{--bg:#101319;--card:#1c212b;--c2:#252b37;--ink:#f5f6f8;--mute:#b6bfcc;--line:#3a4352;--red:#ff3b2f;--gold:#ffd044;--grn:#2bd96b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,sans-serif;padding-top:env(safe-area-inset-top)}
+main{max-width:520px;margin:0 auto;padding:14px 14px calc(120px + env(safe-area-inset-bottom))}
+.check{height:14px;border-radius:4px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/14px 14px}
+h1{font-size:26px;margin:10px 0 2px;font-style:italic}h2{font-size:19px;margin:0 0 6px}
+p{margin:6px 0;color:var(--mute)}b{color:var(--ink)}.big{font-size:22px;font-weight:700;color:var(--ink);margin:12px 0 4px}.sm{font-size:14px}
+section{background:var(--card);border-radius:16px;padding:16px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font:inherit;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--c2);color:var(--ink);cursor:pointer;text-align:left}
+.chip.on{background:var(--red);border-color:var(--red);font-weight:700}.chip.good.on{background:var(--grn);border-color:var(--grn);color:#08140c}
+.chip:disabled{opacity:.55}.row{display:flex;gap:8px}.row .chip{flex:1;text-align:center;padding:10px 4px}
+.primary{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#151515;font:700 18px system-ui;cursor:pointer;margin-top:10px}
+.bar{height:16px;border-radius:99px;background:#0b0e13;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+.tx{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:#0f131a;color:var(--ink);margin:6px 0}
+.stp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.stp div{background:var(--c2);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.2;color:var(--mute)}.stp b{display:block;font-size:28px;color:var(--red)}
+.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:88px;height:88px;border:0;background:var(--red);color:#fff;font:900 21px system-ui;z-index:5;cursor:pointer;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+#ov{position:fixed;inset:0;background:#0b0e13;z-index:20;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}#ov .in{max-width:520px;margin:0 auto}
+.stl{display:flex;gap:8px;margin:12px 0}.stl span{flex:1;text-align:center;font:900 28px system-ui;padding:8px;border-radius:12px;background:var(--c2);color:var(--mute)}.stl .on{background:var(--red);color:#fff}.stl .done{background:var(--grn);color:#08140c}
+.bw{position:relative;width:210px;height:210px;margin:10px auto;display:flex;align-items:center;justify-content:center}
+.breath{position:absolute;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#5cc8ff,#2a6fdb);animation:br 10s ease-in-out infinite}
+.bl{position:relative;width:100%;height:100%;font-weight:800;color:#fff}.bl span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;opacity:0}.bi{animation:bi 10s infinite}.bo{animation:bo 10s infinite}
+@keyframes br{0%{transform:scale(.7)}40%{transform:scale(1.35)}100%{transform:scale(.7)}}
+@keyframes bi{0%,38%{opacity:1}42%,100%{opacity:0}}@keyframes bo{0%,38%{opacity:0}42%,98%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.breath{animation:none}.bi,.bo{animation:none}.bi{opacity:1}.bo{display:none}}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:30}.mc{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:420px}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#fff;color:#111;padding:10px 16px;border-radius:99px;font-weight:700;transition:.3s;z-index:40;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st div{background:var(--c2);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute)}.st b{display:block;font-size:28px;color:var(--gold)}
+.wk{display:flex;gap:6px;align-items:flex-end;height:140px}.wk div{flex:1;text-align:center;font-size:12px;color:var(--mute)}.wk i{display:block;background:var(--red);border-radius:6px 6px 0 0;min-height:3px;margin:2px 0}
+.tb{display:grid;grid-template-columns:140px 1fr 24px;gap:8px;align-items:center;margin:6px 0;font-size:15px}.tb .bar{margin:0;height:12px}
+.warn{background:#4a2b00;color:#ffd9a0;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<button class="fab" data-a="stop" aria-label="Open STOP">STOP</button>
+<div id="ov" hidden></div><div id="md"></div><div id="toast" role="status"></div>
+<script>
+const K='gp-school-v3',MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const GOALS=['Follow teacher instructions','Stay on task or ask for help','Pause before reacting (use STOP)','Use respectful words','Be honest about what happened'];
+const RL=['Difficult','Getting there','Nailed it'];
+const TRIG=['Told off or corrected','Someone annoyed me','Bored or stuck','It felt unfair','Break or lunch chaos','Group work'];
+const FEEL=['Angry','Frustrated','Bored','Embarrassed','Worried','Over-excited'];
+const MOVE=['🪑 Ask for a break','💬 Use calm words','🙋 Ask an adult for help','✏️ Do the next small task','🚶 Walk away calmly'];
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])},fd=k=>{const d=pd(k);return DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data={days:{},stops:[]},storeOK=true;
+try{localStorage.setItem('gp-t','1');localStorage.removeItem('gp-t')}catch(e){storeOK=false}
+try{const r=JSON.parse(localStorage.getItem(K));if(r&&r.days)data=r;else{const o=JSON.parse(localStorage.getItem('gp-school-v2'))||{};Object.keys(o).forEach(k=>{const x=o[k];if(x&&x.review&&x.scores)data.days[k]={scores:x.scores,det:Number(x.det)||0,win:x.win||'',coach:x.coach||'',recovery:!!x.recovery,review:true,pts:x.scores.reduce((a,b)=>a+(b||0),0)+(x.recovery?1:0),plan:{trig:null,move:null},replay:{trig:null,feel:null,move:null}}})}}catch(e){}
+const blank=()=>({scores:[null,null,null,null,null],det:null,win:'',coach:'',recovery:false,review:false,pts:0,plan:{trig:null,move:null},replay:{trig:null,feel:null,move:null}});
+const today=dk(new Date());let date=today,view='day',stop=null,pend=null,tt;
+const day=(k=date)=>data.days[k]||(data.days[k]=blank());
+function save(){try{localStorage.setItem(K,JSON.stringify(data))}catch(e){storeOK=false}}
+function toast(m){const t=$('toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',2400)}
+const score=x=>x.scores.reduce((a,b)=>a+(b||0),0),stopsOn=k=>data.stops.filter(s=>s.date===k).length;
+const rows=()=>Object.keys(data.days).filter(k=>data.days[k].review).sort().reverse().map(k=>[k,data.days[k]]);
+const total=()=>rows().reduce((a,[k,x])=>a+x.pts,0);
+function streak(){let n=0;for(const[k,x]of rows()){if(x.det===0)n++;else break}return n}
+function wkStart(k){const p=pd(k);p.setDate(p.getDate()-(p.getDay()+6)%7);return dk(p)}
+const chips=(list,cur,a,L,cls)=>`<div class="chips">${list.map((t,i)=>`<button class="chip ${cls||''}${cur===i?' on':''}" data-a="${a}" data-v="${i}" ${L||''}>${t}</button>`).join('')}</div>`;
+function hd(){const t=total(),into=t%40;return `<div class="check"></div><h1>🏎️ GRAND PRIX 2.0</h1><p>Stop. Think. Choose. Every day is a fresh start.</p>`
+ +`<section><h2>Level ${Math.floor(t/40)+1} · ${t} banked points</h2><div class="bar"><i style="width:${into/40*100}%"></i></div><p>${40-into} points to the next level</p></section>`
+ +`<div class="row"><button class="chip ${view==='day'?'on':''}" data-a="tab" data-v="day">Today</button><button class="chip ${view==='ins'?'on':''}" data-a="tab" data-v="ins">Insights</button></div>`
+ +(storeOK?'':'<div class="warn">Saving is off in this view. Open the tracker from its web link or Home Screen icon, or progress will be lost.</div>')}
+function vDay(){
+ const d=day(),L=d.review?'disabled':'',isT=date===today,pl=d.plan,sl=data.stops.filter(s=>s.date===date),sc=score(d),sp=Math.min(3,stopsOn(date));
+ let h=`<section><h2>${fd(date)}${isT?' · Today':''}</h2><label class="sm">Change school day <input class="tx" type="date" id="dp" value="${date}" max="${today}"></label></section>`;
+ h+=`<section><h2>1 · Morning plan</h2><p>When is it most likely to go wrong today?</p>${chips(TRIG,pl.trig,'plant',L)}<p>My STOP move will be:</p>${chips(MOVE,pl.move,'planm',L,'good')}`
+  +(pl.trig!=null&&pl.move!=null?`<p class="big">If ${TRIG[pl.trig].toLowerCase()}, then I will ${MOVE[pl.move].replace(/^\S+\s/,'').toLowerCase()}.</p>`:'<p>Pick one of each to build your plan.</p>')+'</section>';
+ h+=`<section><h2>2 · STOP in the moment</h2><p>Use it BEFORE you react. Tap the red STOP button any time.</p><div class="stp"><div><b>S</b>Stop. Freeze.</div><div><b>T</b>Take a breath</div><div><b>O</b>Observe what is happening</div><div><b>P</b>Proceed with one smart move</div></div>`
+  +`<p><b>STOP used: ${sl.length}</b> · each one is +1 point, up to 3 a day. You earn it for pausing, even if it was hard.</p>`
+  +sl.map(s=>`<p>${pad(new Date(s.t).getHours())}:${pad(new Date(s.t).getMinutes())} · ${s.move!=null?MOVE[s.move]:'No move chosen'} ${s.out==='worked'?'✅':s.out==='tried'?'👍':''}</p>`).join('')
+  +(isT?'<button class="primary" data-a="stop">Open STOP now (or practise)</button>':'')+'</section>';
+ h+=`<section><h2>3 · After-school review · ${sc}/10 + ${sp} STOP${d.recovery?' + 1':''}</h2><p>Rate effort and choices, not perfection.</p>`
+  +GOALS.map((g,i)=>`<p><b>${g}</b></p><div class="row">${RL.map((r,v)=>`<button class="chip ${v===2?'good ':''}${d.scores[i]===v?'on':''}" data-a="rate" data-i="${i}" data-v="${v}" ${L}>${r}</button>`).join('')}</div>`).join('')
+  +`<p class="big">Detentions today</p><p>Telling the truth never loses points. Only hiding it does.</p>${chips(['None','1','2','3','4+'],d.det,'det',L)}`;
+ if(d.det>0)h+=`<p class="big">Replay it, no blame</p><p>What set it off?</p>${chips(TRIG,d.replay.trig,'rtrig',L)}<p>How was I feeling?</p>${chips(FEEL,d.replay.feel,'rfeel',L)}<p>Next time I will use STOP and:</p>${chips(MOVE,d.replay.move,'rmove',L,'good')}`;
+ else if(d.det===0)h+=`<p class="big">🏁 Clean day. Detention-free in a row: ${streak()+(d.review?0:1)}</p>`;
+ h+=`<p class="big">One thing I did well</p><input class="tx" data-f="win" value="${esc(d.win)}" ${L} placeholder="Type one thing">`
+  +`<button class="chip good ${d.recovery?'on':''}" data-a="rec" ${L} style="width:100%;margin-top:8px">I nearly lost it but recovered (+1)</button></section>`;
+ h+=`<section><h2>4 · Review together</h2><p>Listen first. Agree the score together. Celebrate one improvement.</p><label>Parent or coach note<input class="tx" data-f="coach" value="${esc(d.coach)}" ${d.review?'disabled':''} placeholder="One encouraging line"></label>`
+  +`<button class="primary" data-a="review">${d.review?'Reviewed ✓ ('+d.pts+' pts). Reopen together':'Agree and bank points together'}</button></section>`;
+ return h}
+function vIns(){
+ const R=rows(),wk={};R.forEach(([k,x])=>{const w=wkStart(k);(wk[w]=wk[w]||{s:0,n:0});wk[w].s+=x.det;wk[w].n++});
+ const ws=[],c=pd(wkStart(today));for(let i=5;i>=0;i--){const q=new Date(c);q.setDate(c.getDate()-7*i);const k=dk(q);ws.push([k,wk[k]])}
+ const mx=Math.max(1,...ws.map(w=>w[1]?w[1].s:0)),tw=ws[5][1],lw=ws[4][1],tc={},sw=data.stops.filter(s=>s.out==='worked').length;
+ data.stops.forEach(s=>{if(s.trig!=null)tc[s.trig]=(tc[s.trig]||0)+1});R.forEach(([k,x])=>{if(x.replay&&x.replay.trig!=null)tc[x.replay.trig]=(tc[x.replay.trig]||0)+1});
+ const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,4),tm=top.length?top[0][1]:1;
+ let msg='Review a few school days and your pattern will show up here.';
+ if(tw&&lw)msg=tw.s<lw.s?`Detentions are down from ${lw.s} to ${tw.s} this week. That is your STOP work paying off.`:`${tw.s} detentions this week, ${lw.s} last week. Look at the triggers below and change one plan.`;
+ return `<section><h2>How it is going</h2><p class="big">${msg}</p><div class="st"><div><b>${total()}</b>points</div><div><b>${R.length}</b>reviewed days</div><div><b>${streak()}</b>detention-free days in a row</div><div><b>${data.stops.length}</b>times used STOP${data.stops.length?' ('+sw+' worked)':''}</div></div></section>`
+ +`<section><h2>Detentions per week</h2><div class="wk">${ws.map(([k,w])=>`<div>${w?w.s:'–'}<i style="height:${w?w.s/mx*80:0}px"></i>${pd(k).getDate()} ${MN[pd(k).getMonth()]}</div>`).join('')}</div><p class="sm">Weeks start on Monday. Only reviewed days count.</p></section>`
+ +`<section><h2>What sets it off</h2>${top.length?top.map(([i,n])=>`<div class="tb"><span>${TRIG[i]}</span><div class="bar"><i style="width:${n/tm*100}%"></i></div><b>${n}</b></div>`).join(''):'<p>Triggers show up here once you use STOP or replay a detention.</p>'}</section>`
+ +`<section><h2>Recent days</h2>${R.slice(0,10).map(([k,x])=>`<p>${fd(k)} · ${score(x)}/10 · ${x.det} detention${x.det===1?'':'s'} · STOP ${stopsOn(k)}${x.recovery?' · Recovery ⭐':''}</p>`).join('')||'<p>No reviewed days yet.</p>'}</section>`}
+function vStop(){
+ const s=stop,st=s.step,top=`<div class="row"><button class="chip" data-a="st_close">✕ Close without saving</button></div><div class="stl">${['S','T','O','P'].map((c,i)=>`<span class="${i===st?'on':i<st?'done':''}">${c}</span>`).join('')}</div>`;let b='';
+ if(st===0)b='<h2>S · STOP</h2><p class="big">Freeze. Hands still. Mouth closed.</p><p>You do not have to fix anything yet. Just stop.</p>';
+ if(st===1)b='<h2>T · Take a breath</h2><div class="bw"><div class="breath"></div><div class="bl"><span class="bi">Breathe in</span><span class="bo">Breathe out</span></div></div><p class="big">In for 4. Out for 6. Do it 3 times.</p>';
+ if(st===2)b=`<h2>O · Observe</h2><p class="big">What am I feeling?</p>${chips(FEEL,s.feel,'st_feel')}<p class="big">What set it off?</p>${chips(TRIG,s.trig,'st_trig')}<p>Name it to tame it. You can skip this if you are short on time.</p>`;
+ if(st===3)b=`<h2>P · Proceed</h2><p class="big">Pick one smart move.</p>${chips(MOVE,s.move,'st_move','good')}`+(s.move!=null?`<p class="big">How did it go?</p><div class="chips"><button class="chip good ${s.out==='worked'?'on':''}" data-a="st_out" data-v="worked">💪 It worked</button><button class="chip good ${s.out==='tried'?'on':''}" data-a="st_out" data-v="tried">👍 Tough, but I tried</button></div>`:'');
+ const nx=['Next: breathe','I did 3 breaths','Next: choose a move'][st];
+ return `<div class="in">${top}${b}<div class="row" style="margin-top:14px">${st>0?'<button class="chip" data-a="st_back">Back</button>':''}${st<3?`<button class="chip good on" data-a="st_next">${nx}</button>`:`<button class="chip good on" data-a="st_save" ${s.move==null?'disabled':''}>Save and close</button>`}</div><p class="sm">In class? Do it silently: freeze, one slow breath, pick your move.</p></div>`}
+function render(){
+ $('app').innerHTML=hd()+(view==='ins'?vIns():vDay());
+ $('ov').hidden=!stop;$('ov').innerHTML=stop?vStop():'';
+ $('md').innerHTML=pend?`<div class="md"><div class="mc"><p class="big">${pend.m}</p><div class="row"><button class="chip" data-a="no">Cancel</button><button class="chip good on" data-a="yes">Yes</button></div></div></div>`:''}
+const ask=(m,fn)=>{pend={m,fn};render()};
+function act(a,raw,i){
+ const v=+raw,d=day();
+ if(a==='tab'){view=raw;render();return}
+ if(a==='stop'){stop={step:0,trig:null,feel:null,move:null,out:''};render();return}
+ if(a==='no'){pend=null;render();return}
+ if(a==='yes'){const f=pend.fn;pend=null;f();return}
+ if(a==='st_close'){stop=null;render();return}
+ if(a==='st_next'){stop.step++;render();return}
+ if(a==='st_back'){stop.step--;render();return}
+ if(a==='st_feel'){stop.feel=stop.feel===v?null:v;render();return}
+ if(a==='st_trig'){stop.trig=stop.trig===v?null:v;render();return}
+ if(a==='st_move'){stop.move=v;render();return}
+ if(a==='st_out'){stop.out=raw;render();return}
+ if(a==='st_save'){data.stops.push({t:Date.now(),date:today,trig:stop.trig,feel:stop.feel,move:stop.move,out:stop.out});stop=null;save();render();toast('STOP logged. Nice pause 💪');return}
+ if(a==='review'){
+  if(d.review){ask('Reopen this review together?',()=>{d.review=false;save();render()});return}
+  if(d.scores.some(x=>x===null)||d.det===null){toast('Answer all 5 ratings and the detention question first');return}
+  ask('Have you both talked it through and agreed this review?',()=>{d.review=true;d.pts=score(d)+Math.min(3,stopsOn(date))+(d.recovery?1:0);save();render();toast('+'+d.pts+' points banked')});return}
+ if(d.review)return;
+ if(a==='plant')d.plan.trig=d.plan.trig===v?null:v;
+ if(a==='planm')d.plan.move=d.plan.move===v?null:v;
+ if(a==='rate')d.scores[+i]=v;
+ if(a==='det')d.det=v;
+ if(a==='rtrig')d.replay.trig=d.replay.trig===v?null:v;
+ if(a==='rfeel')d.replay.feel=d.replay.feel===v?null:v;
+ if(a==='rmove')d.replay.move=d.replay.move===v?null:v;
+ if(a==='rec')d.recovery=!d.recovery;
+ save();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v,b.dataset.i)});
+document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f){day()[f]=e.target.value;save()}});
+document.addEventListener('change',e=>{if(e.target.id==='dp'&&e.target.value&&e.target.value<=today){date=e.target.value;render()}});
+render();
+</script>
+</body>
+</html>
